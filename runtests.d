@@ -164,6 +164,7 @@ int main(string[] args)
     bool skipPdf;
     bool skipPrintSupport;
     bool noTzData;
+    bool noApp;
 
     for (size_t i = 1; i < args.length; i++)
     {
@@ -210,6 +211,10 @@ int main(string[] args)
         else if (args[i] == "--no-tz")
         {
             noTzData = true;
+        }
+        else if (args[i] == "--no-app")
+        {
+            noApp = true;
         }
         else if (args[i] == "-fsanitize=address")
         {
@@ -525,6 +530,12 @@ int main(string[] args)
         // Android qemu chroot).
         if (!noTzData)
             dmdArgs ~= translateCompileArg(compiler, "-version=TzData");
+        // Compile in the application setup (`version (NoApp)` guards keep tests
+        // from constructing a QApplication/QCoreApplication) when the target
+        // cannot create one (`--no-app`, e.g. the Android qemu chroot has no
+        // ART/JVM).
+        if (noApp)
+            dmdArgs ~= translateCompileArg(compiler, "-version=NoApp");
         dmdArgs ~= "-g";
         dmdArgs ~= "-w";
         dmdArgs ~= "-m" ~ model;

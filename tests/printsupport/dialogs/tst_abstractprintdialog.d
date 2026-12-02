@@ -16,7 +16,7 @@ import core.runtime : Runtime;
 import core.stdcpp.new_ : cpp_new, cpp_delete;
 
 QApplication app;
-version (Android)
+version (NoApp)
 {}
 else
 {
@@ -67,9 +67,26 @@ public:
     }
 }
 
+// QPrintDialog is a QWidget, so it needs a QApplication instance. When the
+// target cannot create an application (`--no-app`, e.g. the Android qemu
+// chroot has no ART/JVM), skip the slots explicitly.
+private bool skipWithoutApplication()
+{
+    version (NoApp)
+    {
+        writeln("SKIP tst_abstractprintdialog - QPrintDialog requires an application (--no-app)");
+        return true;
+    }
+    else
+        return false;
+}
+
 unittest
 {
     // getSetCheck
+    if (skipWithoutApplication())
+        return;
+
     QPrinter printer = cpp_new!QPrinter();
     scope(exit) cpp_delete(printer);
 
@@ -122,6 +139,9 @@ unittest
 unittest
 {
     // setMinMax
+    if (skipWithoutApplication())
+        return;
+
     QPrinter printer = cpp_new!QPrinter();
     scope(exit) cpp_delete(printer);
     MyPrintDialog dialog = cpp_new!MyPrintDialog(printer);
@@ -143,6 +163,9 @@ unittest
 unittest
 {
     // setFromTo
+    if (skipWithoutApplication())
+        return;
+
     QPrinter printer = cpp_new!QPrinter();
     scope(exit) cpp_delete(printer);
     MyPrintDialog dialog = cpp_new!MyPrintDialog(printer);

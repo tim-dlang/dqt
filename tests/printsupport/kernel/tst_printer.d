@@ -18,7 +18,7 @@ import core.runtime : Runtime;
 import core.stdcpp.new_ : cpp_new, cpp_delete;
 
 QApplication app;
-version (Android)
+version (NoApp)
 {}
 else
 {
@@ -70,8 +70,25 @@ private bool hasPrinters()
     return QPrinterInfo.availablePrinters().length() != 0;
 }
 
+// QPrinter requires a QCoreApplication (qprinter.cpp calls qFatal otherwise).
+// When the target cannot create an application (`--no-app`, e.g. the Android
+// qemu chroot has no ART/JVM), every slot that constructs a QPrinter must skip.
+private bool skipWithoutApplication()
+{
+    version (NoApp)
+    {
+        writeln("SKIP tst_printer - QPrinter requires an application (--no-app)");
+        return true;
+    }
+    else
+        return false;
+}
+
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // testMultipleKeys (PDF subset)
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -105,6 +122,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // collateCopies
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -117,6 +137,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // colorMode
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -127,6 +150,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // copyCount
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -140,6 +166,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // creator and docName
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -154,6 +183,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // duplex
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -164,6 +196,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // fontEmbedding and fullPage
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -180,6 +215,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // orientation
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -192,6 +230,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // outputFileName
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -203,6 +244,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // pageOrder
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -213,6 +257,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // pageSize
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -224,6 +271,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // paperSource
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -234,6 +284,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // printProgram and printerSelectionOption
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -248,6 +301,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // printRange
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -258,6 +314,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // printerName
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -279,6 +338,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // resolution
     QPrinter screen = cpp_new!QPrinter(QPrinter.PrinterMode.ScreenResolution);
     scope(exit) cpp_delete(screen);
@@ -304,6 +366,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // supportedResolutions
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -314,6 +379,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // outputFormat
     QPrinter printer = newPrinter();
     scope(exit) cpp_delete(printer);
@@ -338,6 +406,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // fromToPage
     QPrinter printer = newPrinter();
     scope(exit) cpp_delete(printer);
@@ -350,6 +421,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // testPageRectAndPaperRect: basic PDF sanity checks.
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -364,6 +438,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // testPageMargins (PDF rows)
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);
@@ -396,6 +473,9 @@ unittest
 
 unittest
 {
+    if (skipWithoutApplication())
+        return;
+
     // testCustomPageSizes (PDF subset)
     QPrinter pdf = newPdfPrinter();
     scope(exit) cpp_delete(pdf);

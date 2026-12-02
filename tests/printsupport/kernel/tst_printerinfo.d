@@ -20,7 +20,7 @@ import core.runtime : Runtime;
 import core.stdcpp.new_ : cpp_new, cpp_delete;
 
 QApplication app;
-version (Android)
+version (NoApp)
 {}
 else
 {
@@ -206,9 +206,16 @@ unittest
         compareInfo(copy1, original, "testConstructors copy1");
 
         // BINDING GAP: QPrinterInfo(const QPrinter &) is not bound.
-        QPrinter printer = cpp_new!QPrinter(original);
-        scope(exit) cpp_delete(printer);
-        writeln("SKIP testConstructors copy2 - QPrinterInfo(QPrinter) is not bound");
+        version (NoApp)
+        {
+            writeln("SKIP testConstructors copy2 - QPrinter requires an application (--no-app)");
+        }
+        else
+        {
+            QPrinter printer = cpp_new!QPrinter(original);
+            scope(exit) cpp_delete(printer);
+            writeln("SKIP testConstructors copy2 - QPrinterInfo(QPrinter) is not bound");
+        }
     }
 }
 
@@ -247,41 +254,50 @@ unittest
 {
     // testForDefaultPrinter and testForPrinters. These compare against the
     // system's printer list and are skipped when lpstat cannot be used or no
-    // printers are configured.
-    auto systemPrinters = getPrintersFromSystem();
-    auto qtPrinters = QPrinterInfo.availablePrinters();
-
-    string[] qtNames;
-    foreach (i; 0 .. qtPrinters.length())
-        qtNames ~= qs(qtPrinters[i].printerName());
-
-    if (systemPrinters.length == 0 && qtNames.length == 0)
+    // printers are configured. The upstream C++ test declares these slots only
+    // `#ifndef Q_OS_WIN32`, because `lpstat` has no Windows equivalent.
+    version (Windows)
     {
-        writeln("SKIP testForDefaultPrinter/testForPrinters - no printers configured");
+        writeln("SKIP testForDefaultPrinter/testForPrinters - lpstat is not available on Windows");
         return;
     }
-
-    sort(systemPrinters);
-    sort(qtNames);
-    assert(qtNames.length == systemPrinters.length, "testForPrinters: printer count");
-    foreach (i; 0 .. systemPrinters.length)
-        assert(qtNames[i] == systemPrinters[i], "testForPrinters: printer name");
-
-    auto systemDefault = getDefaultPrinterFromSystem();
-    auto qtDefault = QPrinterInfo.defaultPrinter();
-    int defaults;
-    string availableDefault;
-    foreach (i; 0 .. qtPrinters.length())
+    else
     {
-        if (qtPrinters[i].isDefault())
-        {
-            availableDefault = qs(qtPrinters[i].printerName());
-            ++defaults;
-        }
-    }
+        auto systemPrinters = getPrintersFromSystem();
+        auto qtPrinters = QPrinterInfo.availablePrinters();
 
-    assert(qs(qtDefault.printerName()) == systemDefault, "testForDefaultPrinter: defaultPrinter");
-    assert(availableDefault == systemDefault, "testForDefaultPrinter: availablePrinters");
-    if (availableDefault.length)
-        assert(defaults == 1, "testForDefaultPrinter: exactly one default");
+        string[] qtNames;
+        foreach (i; 0 .. qtPrinters.length())
+            qtNames ~= qs(qtPrinters[i].printerName());
+
+        if (systemPrinters.length == 0 && qtNames.length == 0)
+        {
+            writeln("SKIP testForDefaultPrinter/testForPrinters - no printers configured");
+            return;
+        }
+
+        sort(systemPrinters);
+        sort(qtNames);
+        assert(qtNames.length == systemPrinters.length, "testForPrinters: printer count");
+        foreach (i; 0 .. systemPrinters.length)
+            assert(qtNames[i] == systemPrinters[i], "testForPrinters: printer name");
+
+        auto systemDefault = getDefaultPrinterFromSystem();
+        auto qtDefault = QPrinterInfo.defaultPrinter();
+        int defaults;
+        string availableDefault;
+        foreach (i; 0 .. qtPrinters.length())
+        {
+            if (qtPrinters[i].isDefault())
+            {
+                availableDefault = qs(qtPrinters[i].printerName());
+                ++defaults;
+            }
+        }
+
+        assert(qs(qtDefault.printerName()) == systemDefault, "testForDefaultPrinter: defaultPrinter");
+        assert(availableDefault == systemDefault, "testForDefaultPrinter: availablePrinters");
+        if (availableDefault.length)
+            assert(defaults == 1, "testForDefaultPrinter: exactly one default");
+    }
 }
