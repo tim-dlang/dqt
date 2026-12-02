@@ -152,6 +152,16 @@
 			"dependencies": {"dqt:widgets":"*", "dqt:pdf":"*"}
 		},
 		{
+			"name": "printsupport",
+			"targetType": "library",
+			"sourcePaths": ["printsupport"],
+			"importPaths": ["printsupport"],
+			"libs-linux": ["Qt6PrintSupport"],
+			"libs-windows": ["Qt6PrintSupport"],
+			"lflags-osx": ["-framework", "QtPrintSupport"],
+			"dependencies": {"dqt:widgets":"*", "dqt:gui":"*"}
+		},
+		{
 			"name": "svg",
 			"targetType": "library",
 			"sourcePaths": ["svg"],

@@ -162,6 +162,7 @@ int main(string[] args)
     bool github;
     bool skipWebEngine;
     bool skipPdf;
+    bool skipPrintSupport;
     bool noTzData;
 
     for (size_t i = 1; i < args.length; i++)
@@ -201,6 +202,10 @@ int main(string[] args)
         else if (args[i] == "--skip-pdf")
         {
             skipPdf = true;
+        }
+        else if (args[i] == "--skip-printsupport")
+        {
+            skipPrintSupport = true;
         }
         else if (args[i] == "--no-tz")
         {
@@ -256,6 +261,7 @@ int main(string[] args)
     moduleDependencies["multimediawidgets"] = ["multimedia", "widgets"];
     moduleDependencies["pdf"] = ["gui"];
     moduleDependencies["pdfwidgets"] = ["pdf", "widgets"];
+    moduleDependencies["printsupport"] = ["widgets", "gui"];
     moduleDependencies["svg"] = ["gui"];
     moduleDependencies["svgwidgets"] = ["svg", "widgets"];
     moduleDependencies["test"] = ["gui"];
@@ -267,6 +273,7 @@ int main(string[] args)
         "Multimedia", "MultimediaWidgets",
         "Pdf", "PdfWidgets",
         "Svg", "SvgWidgets",
+        "PrintSupport",
         "Test"
     ];
     string getCapitalizedModuleName(string m)
@@ -491,6 +498,8 @@ int main(string[] args)
         if (skipWebEngine && test.name.canFind("examplebrowser"))
             canTest = false;
         if (skipPdf && test.name.canFind("pdf"))
+            canTest = false;
+        if (skipPrintSupport && test.name.toLower.canFind("printsupport"))
             canTest = false;
 
         if (!canTest)

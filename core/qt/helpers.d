@@ -16,6 +16,12 @@ import std.conv;
 import std.array;
 import std.meta;
 
+// cppconv wraps configuration-dependent type expressions in Identity!().
+template Identity(T)
+{
+    alias Identity = T;
+}
+
 private string nextCodePart(string code)
 {
     import std.ascii;
