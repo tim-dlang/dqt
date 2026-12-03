@@ -16,15 +16,9 @@ import qt.config;
 import qt.core.namespace;
 import qt.core.object;
 import qt.helpers;
+import qt.printsupport.printer;
 import qt.widgets.dialog;
 import qt.widgets.widget;
-/+ version (QT_NO_PRINTER)
-     import qt.webengine.view;
-version (QT_NO_PRINTER) {} else
-    import qt.printsupport.printer; +/
-// DQt: import the printing module in both configurations; it forward-declares
-// QPrinter when QT_NO_PRINTER is set.
-import qt.printsupport.printer;
 
 /+ QT_REQUIRE_CONFIG(printpreviewdialog); +/
 
@@ -39,20 +33,20 @@ class /+ Q_PRINTSUPPORT_EXPORT +/ QPrintPreviewDialog : QDialog
 
 public:
     /+ explicit +/this(QWidget parent = null, /+ Qt:: +/qt.core.namespace.WindowFlags flags = /+ Qt:: +/qt.core.namespace.WindowFlags());
-    /+ explicit +/this(Identity!(mixin((!versionIsSet!("QT_NO_PRINTER"))?q{QPrinter}:q{QPrinter*})) printer, QWidget parent = null,
+    /+ explicit +/this(QPrinter printer, QWidget parent = null,
                                      /+ Qt:: +/qt.core.namespace.WindowFlags flags = /+ Qt:: +/qt.core.namespace.WindowFlags());
     ~this();
 
     alias open = QDialog.open;
     final void open(QObject receiver, const(char)* member);
 
-    final Identity!(mixin((!versionIsSet!("QT_NO_PRINTER"))?q{QPrinter}:q{QPrinter*})) printer();
+    final QPrinter printer();
 
     override void setVisible(bool visible);
     override void done(int result);
 
 /+ Q_SIGNALS +/public:
-    @QSignal final void paintRequested(Identity!(mixin((!versionIsSet!("QT_NO_PRINTER"))?q{QPrinter}:q{QPrinter*})) printer);
+    @QSignal final void paintRequested(QPrinter printer);
 
 private:
     /+ Q_PRIVATE_SLOT(d_func(), void _q_fit(QAction *action))

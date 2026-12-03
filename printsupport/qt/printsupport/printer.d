@@ -14,8 +14,6 @@ extern(C++):
 
 import qt.config;
 import qt.helpers;
-version (QT_NO_PRINTER)
-    extern(C++, class) struct QPrinter; // DQt: forward declaration used by the dialog modules.
 version (QT_NO_PRINTER) {} else
 {
     import qt.core.list;
@@ -27,6 +25,7 @@ version (QT_NO_PRINTER) {} else
     import qt.printsupport.printengine;
     import qt.printsupport.printerinfo;
 }
+
 
 version (QT_NO_PRINTER) {} else
 {
@@ -202,5 +201,9 @@ private:
 
 static assert(__traits(classInstanceSize, QPrinter) == (void*).sizeof * 4);
 
+}
+version (QT_NO_PRINTER)
+{
+class QPrinter;
 }
 

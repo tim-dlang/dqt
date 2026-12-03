@@ -17,14 +17,8 @@ import qt.core.global;
 import qt.core.namespace;
 import qt.gui.pagelayout;
 import qt.helpers;
-import qt.widgets.widget;
-/+ version (QT_NO_PRINTER)
-     import qt.webengine.view;
-version (QT_NO_PRINTER) {} else
-    import qt.printsupport.printer; +/
-// DQt: import the printing module in both configurations; it forward-declares
-// QPrinter when QT_NO_PRINTER is set.
 import qt.printsupport.printer;
+import qt.widgets.widget;
 
 /+ QT_REQUIRE_CONFIG(printpreviewwidget); +/
 
@@ -50,7 +44,7 @@ public:
         FitInView
     }
 
-    /+ explicit +/this(Identity!(mixin((!versionIsSet!("QT_NO_PRINTER"))?q{QPrinter}:q{QPrinter*})) printer, QWidget parent = null,
+    /+ explicit +/this(QPrinter printer, QWidget parent = null,
                                      /+ Qt:: +/qt.core.namespace.WindowFlags flags = /+ Qt:: +/qt.core.namespace.WindowFlags());
     /+ explicit +/this(QWidget parent = null, /+ Qt:: +/qt.core.namespace.WindowFlags flags = /+ Qt:: +/qt.core.namespace.WindowFlags());
     ~this();
@@ -85,7 +79,7 @@ public /+ Q_SLOTS +/:
     @QSlot final void updatePreview();
 
 /+ Q_SIGNALS +/public:
-    @QSignal final void paintRequested(Identity!(mixin((!versionIsSet!("QT_NO_PRINTER"))?q{QPrinter}:q{QPrinter*})) printer);
+    @QSignal final void paintRequested(QPrinter printer);
     @QSignal final void previewChanged();
 
 private:

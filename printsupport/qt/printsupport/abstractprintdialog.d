@@ -16,15 +16,9 @@ import qt.config;
 import qt.core.flags;
 import qt.core.list;
 import qt.helpers;
+import qt.printsupport.printer;
 import qt.widgets.dialog;
 import qt.widgets.widget;
-/+ version (QT_NO_PRINTER)
-     import qt.webengine.view;
-version (QT_NO_PRINTER) {} else
-    import qt.printsupport.printer; +/
-// DQt: import the printing module in both configurations; it forward-declares
-// QPrinter when QT_NO_PRINTER is set.
-import qt.printsupport.printer;
 
 /+ QT_REQUIRE_CONFIG(printdialog); +/
 
@@ -59,7 +53,7 @@ public:
     /+ Q_DECLARE_FLAGS(PrintDialogOptions, PrintDialogOption) +/
 alias PrintDialogOptions = QFlags!(PrintDialogOption);    /+ Q_FLAG(PrintDialogOptions) +/
 
-    /+ explicit +/this(Identity!(mixin((!versionIsSet!("QT_NO_PRINTER"))?q{QPrinter}:q{QPrinter*})) printer, QWidget parent = null);
+    /+ explicit +/this(QPrinter printer, QWidget parent = null);
     ~this();
 
     final void setOptionTabs(ref const(QList!(QWidget)) tabs);
@@ -75,10 +69,10 @@ alias PrintDialogOptions = QFlags!(PrintDialogOption);    /+ Q_FLAG(PrintDialogO
     final int fromPage() const;
     final int toPage() const;
 
-    final Identity!(mixin((!versionIsSet!("QT_NO_PRINTER"))?q{QPrinter}:q{QPrinter*})) printer() const;
+    final QPrinter printer() const;
 
 protected:
-    this(ref QAbstractPrintDialogPrivate ptr, Identity!(mixin((!versionIsSet!("QT_NO_PRINTER"))?q{QPrinter}:q{QPrinter*})) printer, QWidget parent = null);
+    this(ref QAbstractPrintDialogPrivate ptr, QPrinter printer, QWidget parent = null);
 
 private:
     /+ Q_DISABLE_COPY(QAbstractPrintDialog) +/
