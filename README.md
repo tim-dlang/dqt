@@ -4,7 +4,7 @@ DQt contains bindings for using a subset of [Qt](https://www.qt.io/)
 with the [D Programming Language](https://dlang.org/). Qt is a library for writing
 cross-platform graphical user interfaces. Currently bindings exist for
 the Qt modules core, gui, widgets, qml, webenginewidgets, multimediawidgets,
-pdfwidgets, svgwidgets and dependencies.
+pdfwidgets, svgwidgets, printsupport and dependencies.
 
 ![Screenshot of DQt example examplewidgets](docs/screenshot-examplewidgets.png)
 
